@@ -1,0 +1,237 @@
+% Michael S. Moniz, S.A.I.L. | Preprint 1.0 | Compile twice with XeLaTeX
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.97in,top=0.94in,bottom=0.94in,headheight=25pt,headsep=17pt,footskip=32pt]{geometry}
+\usepackage{amsmath,unicode-math,booktabs,fancyhdr,xcolor,array,hyperref}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Lato}
+\setmonofont{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\definecolor{ink}{HTML}{162C41}
+\definecolor{accent}{HTML}{006F6C}
+\definecolor{muted}{HTML}{475D70}
+\definecolor{line}{HTML}{B4CFCB}
+\definecolor{tint}{HTML}{ECF5F3}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,
+pdftitle={Three Visits, Nine Tasks},
+pdfauthor={Michael S. Moniz},pdfsubject={Finite pinwheel covering, preprint v1.0},
+pdfkeywords={finite pinwheel covering, three visits, complete rounds, Lean 4, scheduling}}
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\tagline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\addfontfeatures{LetterSpace=7}#1}}
+\fancyhead[L]{\color{accent}\tagline{S.A.I.L. \quad / \quad MATHEMATICS}}
+\fancyhead[R]{\color{muted}\tagline{FINITE PINWHEEL COVERING \quad / \quad V}}
+\fancyfoot[L]{\color{muted}\tagline{M. S. MONIZ \quad / \quad PREPRINT \quad 1.0}}
+\fancyfoot[R]{\color{accent}\tagline{31 DEC 2026 \qquad \thepage\enspace / \enspace 6}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{line}\leaders\hrule height 0.6pt\hfill}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\linespread{1.045}
+\newcommand{\sect}[2]{\pdfbookmark[1]{#2}{s#1}{\sffamily\bfseries\color{accent}#1\quad}{\sffamily\bfseries\fontsize{19}{22}\selectfont #2}\par\smallskip}
+\newcommand{\sub}[1]{\par\medskip{\sffamily\bfseries\large\color{accent}#1}\par\nobreak}
+\newcommand{\lead}[1]{{\sffamily\bfseries\color{accent}#1}\enspace}
+\newcommand{\proofend}{\unskip\nobreak\hfill{\color{accent}\rule{5pt}{5pt}}\par}
+\newcommand{\N}[1]{[#1]}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\panel}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{10pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-20pt\relax}{#1}}\par\endgroup\smallskip}
+\raggedbottom
+\begin{document}\color{ink}
+\pdfbookmark[1]{The results}{s1}
+{\sffamily\bfseries\fontsize{26}{30}\selectfont Three Visits, Nine Tasks\par}
+\vspace{4pt}
+{\sffamily\bfseries\large Michael S. Moniz}\quad{\sffamily Solo Artificial Intelligence Laboratory}\\[-1pt]
+{\small\sffamily\color{muted}\href{https://orcid.org/0009-0002-7869-5183}{ORCID 0009-0002-7869-5183}\quad / \quad Preprint v1.0\quad / \quad 31 December 2026}
+\panel{\lead{Abstract}In finite pinwheel covering, suppose nine tasks can each be scheduled three times in 27 slots with prescribed minimum gaps between successive visits. We prove that the same requirements can be met in three consecutive permutations of the tasks. A signed gap sum reduces the proof to a finite calculation. We cover the remaining lists with 256 schedules and 30 obstructions involving at most six tasks each. Together with the result through eight tasks, this puts any counterexample to the three-visit property at ten or more tasks. Lean checks the reduction and the finite certificates.}
+
+\sub{1\quad The three-visit question}
+Let $S$ be a set of $n\ge1$ distinct tasks. Task $i$ has a positive integer requirement $f_i$. A \emph{feasible word} fills the slots $1,\ldots,3n$ with three copies of each task. If task $i$ occupies $a_i<b_i<c_i$, we require
+\[
+                 b_i-a_i\ge f_i,\qquad c_i-b_i\ge f_i.
+\]
+There is no wraparound condition. A gap of one allows adjacent visits. In a \emph{round word} each of the three consecutive blocks of length $n$ is a permutation of $S$. Their orders may differ.
+
+Kanellopoulos [1, Lemma 3 and §6] proved a separation property for two visits and asked about further visits. For three visits the issue is whether feasibility survives a common pair of cuts after slots $n$ and $2n$. We may rearrange the entire word before making the cuts.
+
+\lead{Theorem 1}For $n=9$, if a feasible word exists, then a feasible round word exists for the same tasks and the same gap requirements.
+
+\lead{Corollary 2}The same implication holds for every $1\le n\le9$.
+
+\lead{Corollary 3}If an instance admits a feasible word but no feasible round word, it has at least ten tasks.
+
+\sub{Why nine needs a further argument}
+Pinwheel IV [2] proves the implication through eight tasks and gives two sufficient tests for arbitrary sizes. Section 3 shows a feasible nine-task word on which both tests fail. The new step is a finite cover that supplies a schedule or rules out feasibility whenever the first test is unavailable at nine. We leave the case of ten tasks and the unrestricted three-visit question unresolved.
+
+The cover exploits two simple observations. A schedule that works for a demanding list still works when any requirement decreases. Conversely, if a few tasks cannot share the available slots, adding more tasks or increasing their requirements cannot help. A single schedule or a small obstruction can therefore settle many lists at once.
+
+\newpage
+\sect{2}{Reduction to a finite cover}
+Take a feasible word on nine tasks. The first and last visits of any task satisfy $c_i-a_i\le27-1=26$. Thus $2f_i\le26$. Sort the tasks by nonincreasing requirement, breaking ties arbitrarily and keeping their names. Write the sorted requirements as
+\[
+                 13\ge g_1\ge g_2\ge\cdots\ge g_9\ge1.
+\]
+For a task $P$, the deletion slack of [2, Theorem A] is $D(P)=\sum_{i\ne P}(9-f_i)$. Only the sum omits $P$. All nine tasks remain in the word, and negative summands count in full. Choosing a task of smallest requirement minimizes $D(P)$ and gives
+\[
+               D(P)=72-S_8,\qquad S_8=g_1+\cdots+g_8.
+\]
+If $S_8\ge65$, the slack is at most seven. Theorem A supplies the desired round word because we have assumed feasibility. This implication alone says nothing about whether a given list in this range is feasible.
+
+The cut at 65 is exact for this test. The list $(9,8,8,8,8,8,8,8,8)$ has $S_8=65$ and the all-eight list has $S_8=64$. Both allow three identical permutations. Crossing the threshold changes which argument we use.
+
+\sub{Two kinds of certificate}
+A \emph{pattern} consists of a capacity vector $q$ and three permutations $u,v,z$ of $1,\ldots,9$. Entry $u_i$ is the column occupied by rank $i$ in the first block, and likewise for $v_i,z_i$. The certificate requires, for each $i$,
+\[
+          u_i+q_i\le9+v_i,\qquad v_i+q_i\le9+z_i.
+\]
+An \emph{impossible core} $h=(h_1,\ldots,h_m)$ admits no placement of three visits per task with those gaps in 27 slots, even with the other $27-3m$ slots left empty. There is no round restriction on a placement.
+
+\panel{\lead{Lemma 4\quad Finite cover}For every sorted list in the displayed range with $S_8\le64$, either $g_i\le q_i$ for all nine entries of a certified pattern, or $g_i\ge h_i$ for $1\le i\le m$ for an impossible core of length $m\le6$.}
+
+\lead{Proof of Theorem 1}It remains to handle $S_8\le64$. Apply Lemma 4, proved in §4. In the pattern case place rank $i$ at $u_i,9+v_i,18+z_i$. The permutations fill all slots exactly once and the inequalities give both required gaps. Restore the task names. In the core case retain only the first $m$ ranks of the assumed feasible word, leaving their slot numbers unchanged. They would realize $h$, a contradiction. This completes the proof.\proofend
+
+\lead{Proof of Corollaries 2 and 3}Pinwheel IV [2, Corollary C] excludes failures through eight tasks. Theorem 1 adds nine. Taking the contrapositive of this combined statement gives the lower bound of ten.\proofend
+
+\newpage
+\sect{3}{A schedule at the boundary}
+Give tasks $A,B,C,D,E,F,G,H,R$ minimum gaps $10,10,6,6,8,8,8,8,3$, respectively. The following rows show two words for these requirements. Spaces mark the cuts after slots 9 and 18.
+
+\panel{\centering\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}lccc@{}}
+ & \tagline{1--9} & \tagline{10--18} & \tagline{19--27}\\
+\lead{Input} & \texttt{AB\textcolor{accent}{C}DEFGH\textcolor{accent}{C}} & \texttt{DABEFGHRC} & \texttt{DRABEFGHR}\\
+\lead{Rounds} & \texttt{ABFCDEGHR} & \texttt{CDFBAGEHR} & \texttt{CDFRGBHEA}
+\end{tabular}\par}
+
+The input is feasible. For example, $C$ occurs at $3,9,18$ and $R$ at $17,20,27$. The first block repeats $C$ and misses $R$. After sorting the requirements, $S_8=64$. Thus $D(R)=8$ and no choice of $P$ meets the bound in Theorem A.
+
+For Theorem B of [2], write $t_j$ for the $j$th second visit in chronological order. The test allows at most seven negative and at most seven positive values of $t_j-9-j$. Here the second visits occur at
+\[
+               9,\ 10,\ 11,\ 12,\ 13,\ 14,\ 15,\ 16,\ 20.
+\]
+The first eight deviations are $-1$ and the last is $+2$. This particular input therefore also lies outside Theorem B. The test depends on the word, so the conclusion need not apply to a different word for these gaps.
+
+\sub{Reading the pattern}
+Pattern 23 in \texttt{NinePatterns.lean}, counting from one, gives the second row above. Each column below follows one task through all three blocks.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\toprule
+\lead{Task in sorted order} & $A$ & $B$ & $E$ & $F$ & $G$ & $H$ & $C$ & $D$ & $R$\\
+\midrule
+Requirement $g$ &10&10&8&8&8&8&6&6&3\\
+Capacity $q$ &13&11&10&9&8&8&6&6&4\\
+\midrule
+Block 1 position $u$ &1&2&6&3&7&8&4&5&9\\
+Block 2 position $v$ &5&4&7&3&6&8&1&2&9\\
+Block 3 position $z$ &9&6&8&3&5&7&1&2&4\\
+\midrule
+First gap $9+v-u$ &13&11&10&9&8&9&6&6&9\\
+Second gap $9+z-v$ &13&11&10&9&8&8&9&9&4\\
+\bottomrule
+\end{tabular*}
+\end{center}
+For instance, $A$ moves from columns $1$ to $5$ to $9$, giving slots $1,14,27$. Each gap row dominates $q$, which in turn dominates $g$. The example also explains why the orders must be allowed to change. Repeating one order would give every task gap nine, too short for both $A$ and $B$.
+
+\newpage
+\sect{4}{Verification of the finite cover}
+\lead{Proof of Lemma 4}We use the literal tables in \texttt{NinePatterns.lean} and \texttt{NineData.lean} in the accompanying archive. The following procedure specifies the entire finite check. The method that found the tables plays no part in their validity.
+
+\lead{Schedules}For each of the 256 patterns, check that sorting each of $u,v,z$ gives $(1,\ldots,9)$ and check both inequalities of §2 at all nine ranks. All patterns pass.
+
+\lead{Obstructions}Let $\mathcal T(d)$ be the set of triples $\{a,b,c\}$ with $1\le a<b<c\le27$ and $\min(b-a,c-b)\ge d$. For each core start with $\mathcal U_0=\{\varnothing\}$ and compute
+\[
+  \mathcal U_j=\{U\cup T: U\in\mathcal U_{j-1},\ T\in\mathcal T(h_j),\ U\cap T=\varnothing\}.
+\]
+By induction these are exactly the occupied sets after placing the first $j$ tasks. Any placement restricts to a preceding set and a disjoint triple, and every such pair gives a placement. Future tasks use only free slots, so equal sets can be merged. Every core in §5 has $\mathcal U_m=\varnothing$.
+
+For example, the core $(11,10,10,10,10,10)$ gives successive set counts $35,665,2443,2179,406,0$. The first five tasks still allow hundreds of different occupied sets, yet none leaves a legal triple for the sixth.
+
+\lead{Exhaustion}Choose $g_1$ from 1 through 13, and each $g_i$ thereafter from 1 through $g_{i-1}$. This produces each multiset exactly once, hence $\binom{13+9-1}{9}=293\,930$ leaves. At each leaf first test $S_8\ge65$. Otherwise test all pattern bounds and all core prefixes with the inequalities of Lemma 4. A list cannot pass both residual tests, since a pattern would place the purportedly impossible core. The independent enumeration gives the following counts.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrl@{}}
+\toprule
+\lead{First applicable test} & \lead{Lists} & \lead{Conclusion}\\
+\midrule
+$S_8\ge65$ & $117\,085$ & Feasibility implies rounds by [2]\\
+Pattern & $150\,174$ & Explicit round word\\
+Core & $26\,671$ & No feasible word\\
+Uncovered & $0$ & \\
+\bottomrule
+\end{tabular*}
+\end{center}
+This exhausts the $176\,845$ residual lists and proves the lemma.\proofend
+
+\sub{How the formal proof shortens the calculation}
+The Lean cover check can close a branch early. A prefix may already dominate a core. Alternatively, a pattern covering the prefix may have every remaining entry at least the last chosen value, an upper bound for every extension. Finally, with $r\ge1$ entries still to choose, the prefix sum plus $r-1$ bounds $S_8$ from below. A lower bound of 65 suffices. At a leaf the exact sum test is $\sum_i g_i\ge65+g_9$. The proof checks coverage without assuming any of the reported counts.
+
+\newpage
+\sect{5}{The thirty obstructions}
+Each parenthesis lists one core in nonincreasing order. Read down each column. Every core uses the full horizon of 27 slots.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+\lead{1--10} & \lead{11--20} & \lead{21--30}\\
+\midrule
+$(13,12)$ & $(11,11,11,11,9,8)$ & $(12,12,10,10,8,8)$\\
+$(12,11,11,11)$ & $(11,11,11,11,10,7)$ & $(12,12,10,10,10,7)$\\
+$(12,12,11,10)$ & $(11,11,11,11,11,6)$ & $(12,12,11,9,9,8)$\\
+$(12,12,12,9)$ & $(12,10,10,10,10,9)$ & $(12,12,12,8,8,7)$\\
+$(13,11,11,10)$ & $(12,11,10,10,9,9)$ & $(13,10,10,10,9,9)$\\
+$(13,11,10,10,10)$ & $(12,11,10,10,10,8)$ & $(13,10,10,10,10,8)$\\
+$(11,10,10,10,10,10)$ & $(12,11,11,9,9,9)$ & $(13,11,9,9,9,9)$\\
+$(11,11,10,10,10,9)$ & $(12,11,11,10,9,8)$ & $(13,11,10,9,9,8)$\\
+$(11,11,11,10,9,9)$ & $(12,11,11,10,10,7)$ & $(13,11,11,8,8,8)$\\
+$(11,11,11,10,10,8)$ & $(12,12,9,9,9,9)$ & $(13,11,11,9,9,7)$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\lead{Two hand checks}A task with gap 13 must occupy $1,14,27$. A second task would have to fit between 2 and 26. With gap 12 this forces $2,14,26$, colliding at 14. Lowering 12 to 11 permits $2,13,24$.
+
+For $(12,12,12,9)$ the first three tasks must have their visits in the intervals $[1,3]$, $[13,15]$ and $[25,27]$, one per interval. They fill all three intervals. The two remaining intervals $[4,12]$ and $[16,24]$ each have diameter eight, so neither can take two visits of the last task.
+
+\sub{A second route through the search space}
+A separate C++ check considers lists in order of increasing sum. Round feasibility is preserved by lowering requirements. Thus every list without rounds dominates a minimal one, found by checking the immediate predecessors obtained by lowering a single entry and sorting again. If any such list were feasible, the same word would realize a minimal failure of rounds.
+
+To test rounds, fix the middle permutation $v$. The outer permutations must satisfy $u_i\le\min(9,9+v_i-g_i)$ and $z_i\ge\max(1,v_i+g_i-9)$. Sort each set of bounds separately. The $k$th upper bound must be at least $k$ and the $k$th lower bound at most $k$. Counting eligible columns proves necessity, and assigning columns in sorted order proves sufficiency.
+
+For each minimal failure a depth-first search tries legal next tasks, ordering first visits of equal-gap tasks by label. Relabeling permits this symmetry reduction. The search prunes a prefix only when the remaining visits cannot even be assigned distinct slots in their individual time windows. The archive gives the window test and its justification.
+
+The search found $173\,490$ lists with rounds and 470 minimal lists without rounds. A search for unrestricted words on those 470 found none. Of the lists with rounds, $23\,316$ lie in the first row of the table in §4. This explains why the $117\,085$ in that row cannot be counted as constructed schedules. These secondary counts are outside the formal proof.
+
+\newpage
+\sect{6}{Formal scope and reproduction}
+The verification archive contains 174 Lean modules from Pinwheel IV and 36 for this extension. The combined proof uses Lean 4.19.0 with its standard library. The main statements take a list of distinct task labels with decidable equality and an integer gap function. A bound below one may be raised to one because distinct visits occupy distinct slots.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.18}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+\lead{Statement} & \lead{Lean declaration}\\
+\midrule
+Theorem 1, nine tasks & \texttt{Three.nineTasks}\\
+Corollary 2, through nine & \texttt{Three.upToNine}\\
+Corollary 3, lower bound & \texttt{Three.necessaryTen}\\
+Pattern validity & \texttt{Three.patterns\_valid}\\
+Core impossibility and cover & \texttt{Nine.no\_placement}, \texttt{Nine.covered}\\
+Direct nine-label formulation & \texttt{Audit.nine\_core}\\
+Worked example in §3 & \texttt{Three.ExampleV.exampleV}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The direct formulation uses a word of length 27 on $\mathrm{Fin}\,9$, three occurrences of each label and a separation condition on positions. It derives three permutations whose concatenation satisfies the same separation condition. This gives a second interface to Theorem 1.
+
+The formal certificates use \texttt{decide +kernel}. The three central declarations depend only on \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. No compiled decision or unproved table hypothesis enters those statements.
+
+\sub{Reproduction}
+From a fresh extraction run \texttt{bash replay.sh /path/to/lean} with the Lean 4.19.0 executable. This checks the file manifest, runs the Python enumeration, builds the proofs, checks the interfaces and negative controls, and verifies the example. The archive README gives separate commands for the C++ search and table generation.
+
+\sub{References}
+{\small
+\hangindent=1.7em [1]\quad S. Kanellopoulos. \emph{Finite Pinwheel Covering}. ISAAC 2026, LIPIcs 399, 45:1--45:16.\\\doi{10.4230/LIPIcs.ISAAC.2026.45}\par
+\hangindent=1.7em [2]\quad M. S. Moniz. \emph{Three Visits with Seven Units of Deletion Slack}. Pinwheel IV, preprint v1.0, 2026. \doi{10.5281/zenodo.25820751}\par}
+\smallskip
+{\small\lead{Contributions and review}Michael S. Moniz directed the research. Claude developed the finite certificates, search and Lean extension. ChatGPT (Astra) checked the proof and computations, formalized the worked example and drafted the manuscript. Grok reviewed the written implication, selected examples and printed interfaces, assuming the earlier results and finite coverage. It did not execute the enumeration, Lean or C++ checks. This AI-assisted preprint makes no claim of external peer review or priority.\par}
+{\sffamily\footnotesize\color{muted}© 2026 Michael S. Moniz. Paper and documentation \href{https://creativecommons.org/licenses/by-nc-sa/4.0/}{CC BY-NC-SA 4.0}. Code \href{https://www.apache.org/licenses/LICENSE-2.0}{Apache 2.0}.}
+\end{document}

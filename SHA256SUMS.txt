@@ -1,0 +1,2 @@
+0912c28cfd11ddfa7d675c66d12d6fa41e2b60fd8c6e53f29a4f71f84a9e1704  SAIL_Pinwheel_V_Verification_v1_0.zip
+f5b1a199b6744f22864b3a972b1299f1c774e81d4bf770e2333e9c824c64d863  SAIL_Pinwheel_V_v1_0.pdf
